@@ -4,7 +4,7 @@
 and reviewable as the project grows.*
 
 **Author**: Sinan Can Demir  
-**Last Updated**: April 2026
+**Last Updated**: December 2026
 
 ---
 
@@ -114,8 +114,12 @@ src/core/     physics and simulation logic
 src/io/       JSON, HORIZONS, validation, system writing
 src/cli/      command-line entry points and argument handling
 src/viewer/   OpenGL visualization
+src/viewer_vk/ Vulkan visualization (in progress)
+orbit_py/     pybind11 bindings for the `orbit` Python module
 python/       analysis and plotting scripts
-tests/        C++ tests
+tests/        C++ and Python tests
+examples/     Jupyter notebooks
+tools/        repository checks (drift guard)
 docs/         roadmap, methods, validation, architecture notes
 systems/      input system definitions
 ```
@@ -195,12 +199,12 @@ This layer translates between external formats and internal data models.
 Purpose:
 - CLI
 - viewer
-- future Python bindings
+- Python bindings
 
 Examples:
 - `src/cli/*`
 - `src/viewer/*`
-- future `src/python/*`
+- `orbit_py/*`
 
 This layer is allowed to:
 - parse arguments
@@ -282,7 +286,7 @@ Good:
 
 Less good:
 - `utils.h` for unrelated domain logic
-- `main.h` for shared project-wide declarations
+- `common.h` for shared project-wide declarations
 
 If a file name becomes vague, split or rename it.
 
@@ -382,9 +386,8 @@ If Phase 3 lands:
 include/core/simulation_options.h
 include/core/simulation_result.h
 include/io/csv_exporter.h
-src/python/module.cpp
-src/python/py_simulation.cpp
-src/python/py_result.cpp
+orbit_py/py_simulation.cpp
+orbit_py/py_result.cpp
 ```
 
 If the number of integrators grows:

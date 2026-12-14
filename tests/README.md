@@ -13,7 +13,7 @@ cd build && ctest --output-on-failure
 ### Python API tests (via pytest)
 
 ```bash
-pytest tests/test_python_api.py -v
+pytest tests/test_python_api.py tests/test_spice_constants.py -v
 ```
 
 ---
@@ -33,6 +33,7 @@ pytest tests/test_python_api.py -v
 | `test_golden.cpp` | C++ | Pins integrator output (RK4, Leapfrog, Yoshida4, Hermite, RK4+GR, RK45) and CSV export against `tests/golden/` |
 | `test_cli.cpp` | C++ | CLI exit codes, output file generation, help text |
 | `test_python_api.py` | Python | Import, simulate, NumPy shapes, validation errors; every integrator cross-checked against the C++ golden values |
+| `test_spice_constants.py` | Python | `systems/solar_system_spice.json` masses are consistent with `G` and the DE440 GM values |
 
 Shared C++ helpers (`CHECK`/`CHECK_NEAR`, `makeSunEarth`, `maxEnergyDrift`, `TempDir`) live in
 `test_helpers.h`. New C++ tests are registered with `add_orbit_test(...)` in `CMakeLists.txt`.

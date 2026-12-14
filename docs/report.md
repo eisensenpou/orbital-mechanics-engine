@@ -4,6 +4,8 @@
 **Branch:** `feature/spice-validation`
 **Scope:** Full source pass + runtime edge-case testing
 
+> **Historical snapshot.** This describes the code as of 2026-06-12 and is not maintained. Some findings have since been fixed (for example, `Integrator.Euler` in finding 1 has been removed). Check the current source before acting on any item.
+
 ---
 
 ## Methodology

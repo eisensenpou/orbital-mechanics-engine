@@ -1,8 +1,10 @@
 # Duplication & Redundancy Audit
 
-Date: 2026-10-30 · Branch: `feat/vk-lighting-trails` · Status: **findings only, no code changed**
+Audit date: 2026-10-30 · Status checked: 2026-12-13 · **Phases 1–2 merged, phase 3 partly done, phases 4–6 not started** (see §6).
 
-Six read-only audits, one per module. Findings are `file:line` references against the branch at audit time.
+§1–§5 are the audit as written on 2026-10-30. Their `file:line` references and "current" descriptions have not been updated.
+
+Six read-only audits, one per module. Findings are `file:line` references against `feat/vk-lighting-trails` at audit time.
 Spot-checked by hand: the items marked ✔ were re-verified in the code after the fork reported them.
 Items not marked are the fork's claim and should be re-checked when each refactor starts.
 
@@ -152,18 +154,23 @@ Each phase = one or more branches/PRs. Full `ctest` + `pytest` + `make format` b
 |-------|-------|-------|------|
 | 1. Bugs + dead code | Independent small fixes and pure deletions | VIEW-4, CLI-6 (+ regression test), PY-7 (G), IO-3 Mercury, PY-1 `elif`; delete CORE-8, VIEW-3, VIEW-1 (CSVLoader + its test), PY-11, IO-7/8 | builds, tests green |
 | 2. Safety net | Test infra and golden tests | `tests/test_helpers.h` (TEST-2/3/4/6/7), `add_orbit_test` (TEST-1; keep ctest names), TEST-5 fix; golden integrator states, golden CSV, `SimulationResult`/conservation values, CLI `--integrator` | goldens recorded on **pre-refactor** code |
-| 3. Constants | One source of truth | CORE-9, CORE-6, CLI-4, IO-3 (+ drift test), VIEW-6, VIEW-8, `python/constants.py` | goldens unchanged |
+| 2.5. Live bugs | User-visible bugs, pulled forward from phases 4–6 | PY-4, CLI-1/7 (`build-system --run`), IO-1 (POST error check + encoding only) | regression tests where possible |
+| 3. Constants | One source of truth | CORE-9, CORE-6, CLI-4, IO-3 (+ drift test), VIEW-6, VIEW-8, PY-7 (use `orbit.G` / `orbit.M_SUN`; add bindings if more are needed) | goldens unchanged |
 | 4. Core + CLI | Bit-identical core refactors; CLI cleanup | CORE-1, CORE-2 (keep `acc*(c*dt)` order), CORE-4, CORE-5 (+ `csv_schema.h`), CORE-7 (loop merge only); CLI-1 (`resolveSimParams`), CLI-2 (`integrator_names.h`), CLI-3, CLI-5, CLI-6/7/8 (handlers, dispatch, `build-system --run` → `cmdRun`) | goldens bit-identical |
 | 5. IO + viewer | Network and viewer code | IO-2 (`string_utils.h`), IO-5/6, IO-1 (pure-function tests first; POST gets error check + encoding), IO-4 (parser binding); VIEW-1 (`trajectory_loader` + tests), VIEW-2 (`sphere_geometry.h`) | golden CSV loads in new loader |
 | 6. Python | Shared helpers | `python/common.py` (PY-1/2/4/5/6), collapse 3D scripts (PY-3), PY-9, PY-10, PY-8; notebooks (PY-12) last | scripts run by hand; `load_orbit_csv` test |
 | Deferred | Not now | CORE-3 and roundtrip fix, CORE-7 `vec3` type change, VIEW-3 lighting share, VIEW-5/7 (Vulkan paused), CORE-10 (low value) | |
 
-### Phase 1 status (2026-10-30, branch `refactor/phase1-bugs-deadcode`, uncommitted)
-Done: VIEW-4, CLI-6 (+ `test_cli` Test 9), PY-7 (benchmark + notebooks 05/06 source), IO-3 Mercury, PY-1 `elif`; deleted CORE-8 items (`ray.h`, `main.h`, `computeAcceleration`, `eulerStep`, `Integrator::euler`, `angular_term`, `detectSEM`), VIEW-3, VIEW-1 (CSVLoader + test + CMake), PY-11, PY-6, IO-7.
-Left for later phases: `dp45` C2..C7 (documentation value, kept), IO-8 comment cleanup.
-Follow-up: notebooks 05/06 committed outputs are stale (computed with the old G); re-execute them.
+### Status (checked 2026-12-13)
 
-### Phase 2 status (2026-10-30, branch `refactor/phase2-test-infra`, stacked on phase 1)
-Done: `tests/test_helpers.h` (CHECK macros, `makeSunEarth`, `circularSpeed`, `maxEnergyDrift`, `nearlyEqual`, `TempDir`), `add_orbit_test()` CMake function (ctest names unchanged), TEST-5 (Kepler check now compares the simulated swept angle), `test_golden` (integrators, RK45, `SimulationResult` fields, fixed + adaptive CSV; `GOLDEN_STRICT=1` for bit-identity), Python cross-check against the golden values, README refresh.
-Verified: reordering the Yoshida4 kick operations is caught by `GOLDEN_STRICT=1` (6 mismatches) and passes the default tolerances.
-Not yet done (carry into the phase that needs them): `runCmd` + `TempDir` in `test_cli.cpp` and the CMake-provided exe paths (TEST-6), `TempFile` use in `test_horizons_parser`/`test_system_writer` (TEST-7), `test_leapfrog` still hand-rolled, `test_conservation`/`test_barycenter` not yet on the shared helpers. Tests for `parseIntegrator`, `resolveSimParams`, `normalizeHorizonsTime`, the viewer CSV parser and `generateUVSphere` are added in the phase that introduces each function.
+| Phase | Status |
+|-------|--------|
+| 1 | Merged (#81). `dp45` C2..C7 kept for documentation value; IO-8 comment cleanup still open. Notebooks 05/06 were re-executed in #84. |
+| 2 | Merged (#82). Leftovers are listed below. |
+| 2.5 | Not started. |
+| 3 | Partly done (#84): `G`, Sun mass and `GM_SUN` consolidated, with `tools/check_drift.py` and `tests/test_spice_constants.py`. Still open: repeated default values (CLI-4, CORE-6, VIEW-8, RK45 tolerances) and body masses, with no C++/Python drift test (IO-3, VIEW-6). |
+| 4–6 | Not started. |
+
+Phase 2 leftovers, to carry into the phase that needs them: `runCmd` + `TempDir` in `test_cli.cpp` and CMake-provided executable paths (TEST-6), `TempFile` use in `test_horizons_parser`/`test_system_writer` (TEST-7), `test_leapfrog` still hand-rolled, `test_conservation`/`test_barycenter` not yet on the shared helpers. Tests for `parseIntegrator`, `resolveSimParams`, `normalizeHorizonsTime`, the viewer CSV parser and `generateUVSphere` are added in the phase that introduces each function.
+
+Golden tests: run `GOLDEN_STRICT=1 build/bin/test_golden` while refactoring numerics (see `tests/README.md`).

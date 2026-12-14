@@ -1,16 +1,16 @@
 # Roadmap — Orbital Mechanics Engine
 
 **Author**: Sinan Can Demir  
-**Last Updated**: July 2026  
+**Last Updated**: December 2026  
 **GitHub**: https://github.com/sinan-can-demir/orbital-mechanics-engine  
-**Target**: JOSS submission at v2.0 — end of summer 2026 (September)  
+**Target**: JOSS submission, pending final author review of `paper.md`  
 **Scope**: Scale B — educational tool with Yoshida + Hermite integrators, SPICE validation, full paper
 
 ---
 
-## Current State (v2.0.0-dev)
+## Current State (v2.1.0)
 
-All core phases are complete. The project is in pre-submission preparation.
+All core phases are complete. The project is in pre-submission preparation, with refactoring and a Vulkan viewer alongside.
 
 | Component | Status | Notes |
 |---|---|---|
@@ -72,9 +72,10 @@ All core phases are complete. The project is in pre-submission preparation.
 June 2026      SPICE validation + SPICE-based ICs + GR correction ✅ done
                Yoshida 4th ✅ done + paper.md/paper.bib drafted ✅ done
 July 2026      Hermite integrator ✅ done
-               Remaining: final paper review, benchmarks/notebooks update for Hermite
+               Benchmarks/notebooks updated for Hermite ✅ done
 August 2026    Cleanup, tag v2.0.0, Zenodo DOI
-September 2026 Submit to JOSS
+November 2026  Tag v2.1.0 ✅ done
+Pending        Final paper review, then submit to JOSS
 ```
 
 ---
@@ -163,7 +164,7 @@ Add a 4th-order symplectic integrator for long-term integrations (million-year r
 - [x] `--gr` support (GR correction applied to acceleration only, not jerk — documented approximation)
 - [x] Expose via `py::enum_<Integrator>` in `orbit_py/bindings.cpp`
 - [x] Test: `tests/test_hermite.cpp` — verifies O(dt⁴) global error convergence (measured ratio 16.68 vs theoretical 16 on a two-body relative-orbit check) and beats RK4 at equal step count
-- [ ] Update notebooks 03 and 05/06 to include Hermite in comparisons — not yet done
+- [x] Update notebooks 03 and 05/06 to include Hermite in comparisons
 
 ---
 
@@ -177,7 +178,7 @@ Written after SPICE and Yoshida were done. See `docs/paper_notes.md` for benchma
 - [x] Validation (SPICE results + REBOUND comparison)
 - [x] Example Usage
 - [x] `paper.bib` with all references
-- [ ] Add Hermite to the integrator comparison section
+- [x] Add Hermite to the integrator comparison section
 - [ ] Verify renders with `pandoc`
 - [ ] Final author review of Statement of Need
 
@@ -188,18 +189,45 @@ Written after SPICE and Yoshida were done. See `docs/paper_notes.md` for benchma
 ### Step 4 — Release and Submit
 
 - [x] Bump version to `2.0.0` in `bindings.cpp` and `pyproject.toml`
-- [ ] Merge all open branches to `main` (`debug` has 1 unmerged commit as of this writing)
 - [x] Tag releases on GitHub — `v2.0.0`–`v2.0.2` and `v2.1.0` tagged
 - [x] Register DOI via Zenodo — `10.5281/zenodo.21215316`
 - [ ] Submit to JOSS
 
 ---
 
-## Post-Submission (v2.1+)
+## Ongoing Engineering
+
+Neither item blocks the JOSS submission.
+
+### Refactoring (duplication audit)
+
+Plan and per-phase status: [duplication-audit.md](duplication-audit.md), section 6.
+
+- [x] Phase 1: bug fixes and dead code (#81)
+- [x] Phase 2: shared test helpers and golden tests (#82)
+- [ ] Phase 2.5: live bugs (plot scripts, `build-system --run`, Horizons POST)
+- [ ] Phase 3: constants and defaults (partly done in #84)
+- [ ] Phase 4: core and CLI
+- [ ] Phase 5: IO and viewer
+- [ ] Phase 6: Python helpers
+
+### Vulkan viewer ([#69](https://github.com/sinan-can-demir/orbital-mechanics-engine/issues/69))
+
+- [x] Boot: instance, device, swapchain, render pass (#70)
+- [x] First pipeline and triangle (#71)
+- [x] Sphere mesh via VMA buffers (#72)
+- [ ] Lighting and orbit trails (#73, open in PR #80)
+- [ ] Legend overlay (#74)
+- [ ] Camera and input (#75)
+- [ ] Share sphere geometry with the OpenGL viewer (#78)
+
+---
+
+## Post-Submission
 
 - **Wisdom-Holman symplectic map** — Keplerian decomposition for million-year integrations. See [keplerian_physics.md](keplerian_physics.md) for full background.
 - See [FUTURE.md](FUTURE.md) for all other directions: binary I/O, native app, systems database, collision/merge/rogue-body detection.
 
 ---
 
-*Last updated: July 2026. Update this file as work completes.*
+*Last updated: December 2026. Update this file as work completes.*
